@@ -3,7 +3,11 @@ package com.example.demo.controller;
 
 import com.example.demo.entity.JobApplication;
 import com.example.demo.repository.JobApplicationRepository;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+
 import java.util.List;
 
 @RestController
@@ -18,55 +22,57 @@ public class JobApplicationController {
     }
 
     @GetMapping
-    public List<JobApplication> getAll() {
-        return repository.findAll();
-    }
+    public List<JobApplication> getAll(
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) String company) {
 
-    @PostMapping
-    public JobApplication add(@RequestBody JobApplication application) {
-        return repository.save(application);
+        return repository.findAll().stream()
+                .filter(a -> status == null || status.isBlank()
+                        || a.getStatus().equalsIgnoreCase(status))
+                .filter(a -> company == null || company.isBlank()
+                        || a.getCompanyName().toLowerCase()
+                        .contains(company.toLowerCase()))
+                .toList();
     }
 
     @GetMapping("/{id}")
     public JobApplication getOne(@PathVariable Long id) {
-        return repository.findById(id).orElse(null);
+        return repository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Application not found"));
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public JobApplication create(@Valid @RequestBody JobApplication application) {
+        application.setId(null);
+        return repository.save(application);
     }
 
     @PutMapping("/{id}")
     public JobApplication update(
             @PathVariable Long id,
-            @RequestBody JobApplication updated) {
+            @Valid @RequestBody JobApplication updated) {
 
-        return repository.findById(id).map(application -> {
-            application.setCompanyName(updated.getCompanyName());
-            application.setRole(updated.getRole());
-            application.setStatus(updated.getStatus());
-            application.setApplicationDate(updated.getApplicationDate());
-            application.setNotes(updated.getNotes());
-            return repository.save(application);
-        }).orElse(null);
+        JobApplication application = getOne(id);
+
+        application.setCompanyName(updated.getCompanyName());
+        application.setRole(updated.getRole());
+        application.setStatus(updated.getStatus());
+        application.setApplicationDate(updated.getApplicationDate());
+        application.setInterviewDate(updated.getInterviewDate());
+        application.setNotes(updated.getNotes());
+
+        return repository.save(application);
     }
 
     @DeleteMapping("/{id}")
-    public String delete(@PathVariable Long id) {
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable Long id) {
+        if (!repository.existsById(id)) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND, "Application not found");
+        }
         repository.deleteById(id);
-        return "Application deleted successfully";
     }
-
-    @GetMapping("/filter")
-    public List<JobApplication> filter(
-            @RequestParam(required = false) String status,
-            @RequestParam(required = false) String company) {
-
-        if (status != null && !status.isBlank()) {
-            return repository.findByStatusIgnoreCase(status);
-        }
-
-        if (company != null && !company.isBlank()) {
-            return repository.findByCompanyNameContainingIgnoreCase(company);
-        }
-
-        return repository.findAll();
-    }
-
 }

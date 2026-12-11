@@ -5,354 +5,304 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Campus Placement Tracker</title>
-
 <style>
-* { box-sizing: border-box; }
-
-body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    background: #f4f6fb;
-    color: #20243a;
-}
-
-header {
-    background: #20243a;
-    color: white;
-    padding: 22px 7%;
-}
-
-header h1 { margin: 0; font-size: 25px; }
-header p { margin-bottom: 0; color: #cbd0e0; }
-
-main {
-    max-width: 1100px;
-    margin: 30px auto;
-    padding: 0 20px;
-}
-
-.cards {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 16px;
-    margin-bottom: 25px;
-}
-
-.card, .panel {
-    background: white;
-    padding: 22px;
-    border-radius: 12px;
-    box-shadow: 0 3px 12px #0000000b;
-}
-
-.card p { color: #777; margin: 0; }
-.card h2 { margin-bottom: 0; font-size: 30px; }
-
-.panel { margin-bottom: 25px; }
-
-h2 { margin-top: 0; }
-
-form {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 14px;
-}
-
-input, select, textarea, button {
-    padding: 12px;
-    border: 1px solid #ddd;
-    border-radius: 7px;
-    font-size: 14px;
-}
-
-textarea { resize: vertical; }
-
-button {
-    background: #4c58d8;
-    color: white;
-    border: none;
-    cursor: pointer;
-}
-
-button:hover { opacity: 0.88; }
-
-.form-actions {
-    display: flex;
-    gap: 10px;
-    align-items: center;
-}
-
-.cancel { background: #777; }
-
-.filters {
-    display: flex;
-    gap: 12px;
-    margin-bottom: 18px;
-    flex-wrap: wrap;
-}
-
-.filters input { flex: 1; min-width: 180px; }
-
-.table-wrap { overflow-x: auto; }
-
-table {
-    width: 100%;
-    border-collapse: collapse;
-    min-width: 650px;
-}
-
-th, td {
-    padding: 13px;
-    text-align: left;
-    border-bottom: 1px solid #eee;
-}
-
-th { color: #777; }
-
-.actions { display: flex; gap: 7px; }
-.edit { background: #e69b25; }
-.delete { background: #dc4c4c; }
-
-@media(max-width: 600px) {
-    header { padding: 20px; }
-    main { margin-top: 18px; }
-}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6fb;color:#20263a;font-family:Arial,sans-serif}
+header{background:#202b46;color:white;padding:24px 7%}
+header h1{margin:0 0 7px;font-size:26px}
+header p{margin:0;color:#cbd3e5}
+main{max-width:1150px;margin:30px auto;padding:0 20px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.card,.panel{background:white;border-radius:12px;padding:20px;box-shadow:0 3px 14px #17213b0c}
+.card p{color:#70788d;margin:0 0 12px}
+.card h2{margin:0;font-size:28px}
+.layout{display:grid;grid-template-columns:340px 1fr;gap:20px;align-items:start}
+h2.section{font-size:19px;margin:0 0 18px}
+label{display:block;font-size:13px;font-weight:bold;margin:13px 0 6px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #dce1eb;border-radius:7px;font:inherit;background:white}
+textarea{resize:vertical;min-height:75px}
+button{border:0;border-radius:7px;padding:11px 15px;cursor:pointer;font-weight:bold}
+.primary{background:#425bd8;color:white;width:100%;margin-top:16px}
+.secondary{background:#edf0fa;color:#34436d}
+.danger{background:#fff0f0;color:#c33}
+.actions{display:flex;gap:7px}
+.actions button{padding:7px 10px;font-size:12px}
+.toolbar{display:flex;gap:10px;margin-bottom:15px}
+.toolbar input{flex:1;min-width:100px}
+.toolbar select{max-width:155px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{text-align:left;padding:13px 10px;border-bottom:1px solid #edf0f5;font-size:13px}
+th{color:#70788d;font-size:12px}
+.status{display:inline-block;padding:5px 9px;border-radius:20px;font-size:11px;font-weight:bold;background:#edf0fa}
+.status.Applied{color:#3656bd;background:#eaf0ff}
+.status.Assessment{color:#9b6900;background:#fff4d9}
+.status.Interview{color:#7043b8;background:#f2eaff}
+.status.Selected{color:#18764b;background:#e3f7ed}
+.status.Rejected{color:#bd3c3c;background:#ffebeb}
+#message{margin:12px 0;color:#c33;font-size:13px}
+.empty{text-align:center;color:#858da0;padding:28px}
+.small{font-size:12px;color:#7b8395}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){header{padding:20px}.stats{gap:9px}.card{padding:14px}.card h2{font-size:23px}.toolbar{flex-direction:column}.toolbar select{max-width:none}}
 </style>
 </head>
-
 <body>
-
 <header>
-    <h1>Campus Placement Tracker</h1>
-    <p>Track your placement journey in one place.</p>
+  <h1>Campus Placement Tracker</h1>
+  <p>Keep track of your applications, interviews and placement progress.</p>
 </header>
 
 <main>
+  <section class="stats">
+    <div class="card"><p>Total Applications</p><h2 id="total">0</h2></div>
+    <div class="card"><p>Applied</p><h2 id="applied">0</h2></div>
+    <div class="card"><p>Interviews</p><h2 id="interviews">0</h2></div>
+    <div class="card"><p>Selected</p><h2 id="selected">0</h2></div>
+  </section>
 
-    <section class="cards">
-        <div class="card">
-            <p>Total Applications</p>
-            <h2 id="total">0</h2>
-        </div>
-        <div class="card">
-            <p>Applied</p>
-            <h2 id="applied">0</h2>
-        </div>
-        <div class="card">
-            <p>Interview</p>
-            <h2 id="interview">0</h2>
-        </div>
-        <div class="card">
-            <p>Selected</p>
-            <h2 id="selected">0</h2>
-        </div>
-    </section>
+  <section class="layout">
+    <div class="panel">
+      <h2 class="section" id="formTitle">Add Application</h2>
+      <form id="applicationForm">
+        <input type="hidden" id="applicationId">
 
-    <section class="panel">
-        <h2 id="formTitle">Add Job Application</h2>
+        <label for="company">Company name *</label>
+        <input id="company" maxlength="100" required placeholder="e.g. Google">
 
-        <form id="applicationForm">
-            <input id="company" placeholder="Company name" required>
-            <input id="role" placeholder="Job role" required>
+        <label for="role">Job role *</label>
+        <input id="role" maxlength="100" required placeholder="e.g. Software Engineer">
 
-            <select id="status" required>
-                <option value="Applied">Applied</option>
-                <option value="Interview">Interview</option>
-                <option value="Selected">Selected</option>
-                <option value="Rejected">Rejected</option>
-            </select>
+        <label for="status">Application status *</label>
+        <select id="status" required>
+          <option>Applied</option>
+          <option>Assessment</option>
+          <option>Interview</option>
+          <option>Selected</option>
+          <option>Rejected</option>
+        </select>
 
-            <input id="date" type="date" required>
-            <textarea id="notes" placeholder="Notes"></textarea>
+        <label for="applicationDate">Application date *</label>
+        <input type="date" id="applicationDate" required>
 
-            <div class="form-actions">
-                <button type="submit">Save Application</button>
-                <button type="button" class="cancel" id="cancelEdit"
-                        style="display:none" onclick="resetForm()">Cancel</button>
-            </div>
-        </form>
-    </section>
+        <label for="interviewDate">Interview date</label>
+        <input type="date" id="interviewDate">
 
-    <section class="panel">
-        <h2>Your Applications</h2>
+        <label for="notes">Notes</label>
+        <textarea id="notes" maxlength="1000" placeholder="Add preparation notes, links or reminders..."></textarea>
 
-        <div class="filters">
-            <input id="search" placeholder="Search company...">
+        <button class="primary" type="submit" id="saveButton">Add Application</button>
+        <button class="secondary" type="button" id="cancelButton" style="display:none;width:100%;margin-top:8px" onclick="resetForm()">Cancel Edit</button>
+        <div id="message" role="alert"></div>
+      </form>
+    </div>
 
-            <select id="filterStatus">
-                <option value="">All Statuses</option>
-                <option>Applied</option>
-                <option>Interview</option>
-                <option>Selected</option>
-                <option>Rejected</option>
-            </select>
-        </div>
-
-        <div class="table-wrap">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Company</th>
-                        <th>Role</th>
-                        <th>Status</th>
-                        <th>Date</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody id="applicationList"></tbody>
-            </table>
-        </div>
-    </section>
-
+    <div class="panel">
+      <h2 class="section">Your Applications</h2>
+      <div class="toolbar">
+        <input id="search" placeholder="Search company..." aria-label="Search company">
+        <select id="filter" aria-label="Filter status">
+          <option value="">All statuses</option>
+          <option>Applied</option>
+          <option>Assessment</option>
+          <option>Interview</option>
+          <option>Selected</option>
+          <option>Rejected</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Company / Role</th>
+              <th>Status</th>
+              <th>Applied</th>
+              <th>Interview</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="applicationList">
+            <tr><td colspan="5" class="empty">Loading applications...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small" id="count"></p>
+    </div>
+  </section>
 </main>
 
 <script>
 const API = "/api/applications";
-
 let applications = [];
-let editingId = null;
 
-const form = document.getElementById("applicationForm");
+const $ = id => document.getElementById(id);
 
-async function loadApplications() {
-    try {
-        const response = await fetch(API);
-        if (!response.ok) throw new Error("Could not load applications");
-
-        applications = await response.json();
-        updateDashboard();
-        displayApplications();
-    } catch (error) {
-        alert(error.message);
-    }
-}
-
-function updateDashboard() {
-    document.getElementById("total").textContent = applications.length;
-
-    document.getElementById("applied").textContent =
-        applications.filter(a => a.status?.toLowerCase() === "applied").length;
-
-    document.getElementById("interview").textContent =
-        applications.filter(a => a.status?.toLowerCase() === "interview").length;
-
-    document.getElementById("selected").textContent =
-        applications.filter(a => a.status?.toLowerCase() === "selected").length;
-}
-
-function displayApplications() {
-    const search = document.getElementById("search").value.toLowerCase();
-    const status = document.getElementById("filterStatus").value;
-
-    const filtered = applications.filter(a =>
-        a.companyName.toLowerCase().includes(search) &&
-        (!status || a.status === status)
-    );
-
-    const list = document.getElementById("applicationList");
-    list.innerHTML = "";
-
-    if (filtered.length === 0) {
-        list.innerHTML = `<tr><td colspan="5">No applications found.</td></tr>`;
-        return;
-    }
-
-    filtered.forEach(a => {
-        const row = document.createElement("tr");
-
-        [a.companyName, a.role, a.status, a.applicationDate].forEach(value => {
-            const cell = document.createElement("td");
-            cell.textContent = value || "-";
-            row.appendChild(cell);
-        });
-
-        const actions = document.createElement("td");
-        actions.innerHTML = `
-            <div class="actions">
-                <button class="edit" onclick="editApplication(${a.id})">Edit</button>
-                <button class="delete" onclick="deleteApplication(${a.id})">Delete</button>
-            </div>
-        `;
-
-        row.appendChild(actions);
-        list.appendChild(row);
-    });
-}
-
-form.addEventListener("submit", async event => {
-    event.preventDefault();
-
-    const application = {
-        companyName: document.getElementById("company").value,
-        role: document.getElementById("role").value,
-        status: document.getElementById("status").value,
-        applicationDate: document.getElementById("date").value,
-        notes: document.getElementById("notes").value
-    };
-
-    const url = editingId ? `${API}/${editingId}` : API;
-    const method = editingId ? "PUT" : "POST";
-
-    try {
-        const response = await fetch(url, {
-            method,
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(application)
-        });
-
-        if (!response.ok) throw new Error("Could not save application");
-
-        resetForm();
-        await loadApplications();
-        alert("Application saved successfully!");
-    } catch (error) {
-        alert(error.message);
-    }
-});
-
-function editApplication(id) {
-    const a = applications.find(item => item.id === id);
-    if (!a) return;
-
-    editingId = id;
-
-    document.getElementById("company").value = a.companyName;
-    document.getElementById("role").value = a.role;
-    document.getElementById("status").value = a.status;
-    document.getElementById("date").value = a.applicationDate;
-    document.getElementById("notes").value = a.notes || "";
-
-    document.getElementById("formTitle").textContent = "Edit Application";
-    document.getElementById("cancelEdit").style.display = "inline-block";
-
-    window.scrollTo({ top: 0, behavior: "smooth" });
-}
-
-async function deleteApplication(id) {
-    if (!confirm("Are you sure you want to delete this application?")) return;
-
-    try {
-        const response = await fetch(`${API}/${id}`, { method: "DELETE" });
-        if (!response.ok) throw new Error("Could not delete application");
-
-        await loadApplications();
-    } catch (error) {
-        alert(error.message);
-    }
+function showMessage(text, error = true) {
+  $("message").textContent = text;
+  $("message").style.color = error ? "#c33" : "#18764b";
 }
 
 function resetForm() {
-    form.reset();
-    editingId = null;
-    document.getElementById("formTitle").textContent = "Add Job Application";
-    document.getElementById("cancelEdit").style.display = "none";
+  $("applicationForm").reset();
+  $("applicationId").value = "";
+  $("applicationDate").value = new Date().toISOString().slice(0, 10);
+  $("formTitle").textContent = "Add Application";
+  $("saveButton").textContent = "Add Application";
+  $("cancelButton").style.display = "none";
+  showMessage("");
 }
 
-document.getElementById("search").addEventListener("input", displayApplications);
-document.getElementById("filterStatus").addEventListener("change", displayApplications);
+async function request(url, options = {}) {
+  const response = await fetch(url, {
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...(options.headers || {})
+    }
+  });
 
+  if (!response.ok) {
+    let error = "Request failed";
+    try {
+      const data = await response.json();
+      error = data.error || data.message || error;
+    } catch {}
+    throw new Error(error);
+  }
+
+  if (response.status === 204) return null;
+  return response.json();
+}
+
+async function loadApplications() {
+  try {
+    applications = await request(API);
+    updateDashboard();
+    renderApplications();
+  } catch (error) {
+    $("applicationList").innerHTML =
+      `<tr><td colspan="5" class="empty">Could not load applications. Check that the server is running.</td></tr>`;
+    showMessage(error.message);
+  }
+}
+
+function updateDashboard() {
+  $("total").textContent = applications.length;
+  $("applied").textContent =
+    applications.filter(a => a.status === "Applied").length;
+  $("interviews").textContent =
+    applications.filter(a => a.status === "Interview").length;
+  $("selected").textContent =
+    applications.filter(a => a.status === "Selected").length;
+}
+
+function renderApplications() {
+  const search = $("search").value.toLowerCase().trim();
+  const status = $("filter").value;
+
+  const filtered = applications.filter(a =>
+    a.companyName.toLowerCase().includes(search) &&
+    (!status || a.status === status)
+  );
+
+  $("count").textContent = `Showing ${filtered.length} of ${applications.length} applications`;
+
+  if (!filtered.length) {
+    $("applicationList").innerHTML =
+      `<tr><td colspan="5" class="empty">No applications found. Add your first one!</td></tr>`;
+    return;
+  }
+
+  $("applicationList").innerHTML = filtered.map(a => `
+    <tr>
+      <td><strong>${escapeHTML(a.companyName)}</strong><br>
+          <span class="small">${escapeHTML(a.role)}</span></td>
+      <td><span class="status ${a.status}">${a.status}</span></td>
+      <td>${a.applicationDate || "—"}</td>
+      <td>${a.interviewDate || "—"}</td>
+      <td><div class="actions">
+        <button class="secondary" onclick="editApplication(${a.id})">Edit</button>
+        <button class="danger" onclick="deleteApplication(${a.id})">Delete</button>
+      </div></td>
+    </tr>
+  `).join("");
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;",
+    '"': "&quot;", "'": "&#39;"
+  })[char]);
+}
+
+$("applicationForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const id = $("applicationId").value;
+  const data = {
+    companyName: $("company").value.trim(),
+    role: $("role").value.trim(),
+    status: $("status").value,
+    applicationDate: $("applicationDate").value,
+    interviewDate: $("interviewDate").value || null,
+    notes: $("notes").value.trim()
+  };
+
+  if (data.interviewDate && data.interviewDate < data.applicationDate) {
+    showMessage("Interview date cannot be before the application date.");
+    return;
+  }
+
+  try {
+    await request(id ? `${API}/${id}` : API, {
+      method: id ? "PUT" : "POST",
+      body: JSON.stringify(data)
+    });
+
+    resetForm();
+    showMessage(id ? "Application updated!" : "Application added!", false);
+    await loadApplications();
+  } catch (error) {
+    showMessage(error.message);
+  }
+});
+
+async function editApplication(id) {
+  const a = applications.find(item => item.id === id);
+  if (!a) return;
+
+  $("applicationId").value = a.id;
+  $("company").value = a.companyName;
+  $("role").value = a.role;
+  $("status").value = a.status;
+  $("applicationDate").value = a.applicationDate || "";
+  $("interviewDate").value = a.interviewDate || "";
+  $("notes").value = a.notes || "";
+
+  $("formTitle").textContent = "Edit Application";
+  $("saveButton").textContent = "Save Changes";
+  $("cancelButton").style.display = "block";
+  showMessage("");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+async function deleteApplication(id) {
+  if (!confirm("Are you sure you want to delete this application?")) return;
+
+  try {
+    await request(`${API}/${id}`, { method: "DELETE" });
+    if ($("applicationId").value == id) resetForm();
+    await loadApplications();
+  } catch (error) {
+    showMessage(error.message);
+  }
+}
+
+$("search").addEventListener("input", renderApplications);
+$("filter").addEventListener("change", renderApplications);
+
+resetForm();
 loadApplications();
 </script>
-
 </body>
 </html>
